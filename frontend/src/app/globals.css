@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #060608;
+  --bg-card: #121216;
+  --bg-elevated: #1a1a20;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --accent-lime: #b4ff00;
+  --accent-lime-dim: rgba(180, 255, 0, 0.14);
+  --font-display: "Space Grotesk", "Segoe UI Variable Display", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI Variable Text", "Inter", system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: #f8f8fa;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
