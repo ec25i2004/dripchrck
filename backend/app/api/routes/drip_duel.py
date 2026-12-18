@@ -20,6 +20,7 @@ from app.schemas.competition import (
     DuelVoteRequest,
 )
 from app.schemas.drip_check import AESTHETICS, OCCASIONS
+from app.services.notifications import create_notification
 from app.services.storage import delete_stored_file, save_validated_image
 
 router = APIRouter(prefix="/duels", tags=["drip-duel"])
@@ -283,6 +284,18 @@ def vote_in_duel(
         )
 
     db.add(DuelVote(duel_id=duel.id, user_id=current_user.id, choice=body.choice))
+    if duel.creator_id != current_user.id:
+        create_notification(
+            db,
+            user_id=duel.creator_id,
+            kind="duel_voted",
+            payload={
+                "duel_id": duel.id,
+                "title": duel.title,
+                "actor_username": current_user.username,
+                "choice": body.choice,
+            },
+        )
     db.commit()
     return _hydrate_duels(db, [duel], current_user)[0]
 

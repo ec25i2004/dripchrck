@@ -28,6 +28,17 @@ from app.schemas.competition import (
     DuelVoteRequest,
     LeaderboardEntryResponse,
 )
+from app.schemas.growth import (
+    ChatConversationCreateRequest,
+    ChatConversationResponse,
+    ChatConversationSummaryResponse,
+    ChatMessageCreateRequest,
+    ChatMessageResponse,
+    MonetizationFeatureStatus,
+    MonetizationOverviewResponse,
+    NotificationListResponse,
+    NotificationResponse,
+)
 from app.schemas.drip_check import (
     AESTHETICS,
     OCCASIONS,
@@ -121,4 +132,13 @@ __all__ = [
     "LeaderboardEntryResponse",
     "DripfluencerLeaderboardResponse",
     "CreatorHighlightsResponse",
+    "ChatConversationCreateRequest",
+    "ChatConversationResponse",
+    "ChatConversationSummaryResponse",
+    "ChatMessageCreateRequest",
+    "ChatMessageResponse",
+    "NotificationResponse",
+    "NotificationListResponse",
+    "MonetizationFeatureStatus",
+    "MonetizationOverviewResponse",
 ]

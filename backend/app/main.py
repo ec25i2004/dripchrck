@@ -6,12 +6,15 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.routes import (
     auth,
+    chat,
     community,
     drip_check,
     drip_duel,
     dripfluencer,
     fit_roulette,
     health,
+    monetization,
+    notifications,
     profile,
     wardrobe,
 )
@@ -27,7 +30,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="DripCheck API",
         description="AI-powered fashion styling, outfit evaluation, wardrobe & community platform.",
-        version="0.4.0",
+        version="0.5.0",
     )
 
     app.state.limiter = limiter
@@ -52,9 +55,12 @@ def create_app() -> FastAPI:
     app.include_router(community.router, prefix="/api")
     app.include_router(drip_duel.router, prefix="/api")
     app.include_router(dripfluencer.router, prefix="/api")
+    app.include_router(chat.router, prefix="/api")
+    app.include_router(notifications.router, prefix="/api")
+    app.include_router(monetization.router, prefix="/api")
 
     logger.info(
-        "DripCheck API initialized (env=%s, ai_mode=%s, phase=phase_4_competition)",
+        "DripCheck API initialized (env=%s, ai_mode=%s, phase=phase_5_growth)",
         settings.APP_ENV,
         "openai_vision" if settings.has_openai_key else "demo_heuristic",
     )

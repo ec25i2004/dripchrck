@@ -344,3 +344,63 @@ export interface CreatorHighlights {
   rising_growth_score: number;
   badges: AchievementBadge[];
 }
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant" | string;
+  content: string;
+  analysis_mode: string;
+  referenced_items: WardrobeItem[];
+  created_at: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  title: string;
+  occasion_context: string | null;
+  drip_check_id: string | null;
+  created_at: string;
+  messages: ChatMessage[];
+}
+
+export interface ChatConversationSummary {
+  id: string;
+  title: string;
+  occasion_context: string | null;
+  drip_check_id: string | null;
+  message_count: number;
+  last_message_preview: string;
+  created_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: string;
+  payload: Record<string, unknown>;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface NotificationListResponse {
+  items: NotificationItem[];
+  unread_count: number;
+}
+
+export interface MonetizationFeatureStatus {
+  key: string;
+  title: string;
+  description: string;
+  required_tier: string;
+  available_now: boolean;
+  requires_payment_integration: boolean;
+}
+
+export interface MonetizationOverview {
+  current_tier: string;
+  billing_provider_configured: boolean;
+  notice: string;
+  chat_messages_used_today: number;
+  chat_daily_limit_free: number;
+  features: MonetizationFeatureStatus[];
+}

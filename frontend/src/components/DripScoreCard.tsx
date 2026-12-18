@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Bookmark,
@@ -10,6 +11,7 @@ import {
   Gem,
   Info,
   Loader2,
+  MessageSquareText,
   Scissors,
   Share2,
   Sparkles,
@@ -48,6 +50,7 @@ export function DripScoreCard({
   onDelete,
   busy = false,
 }: DripScoreCardProps) {
+  const router = useRouter();
   const isDemoMode = analysis.analysis_mode !== "openai_vision";
 
   const [showImprove, setShowImprove] = useState(false);
@@ -107,6 +110,20 @@ export function DripScoreCard({
       );
     } finally {
       setImproving(false);
+    }
+  }
+
+  async function handleAskStylist() {
+    setSharingCommunity(true);
+    try {
+      const conv = await api.createChatConversation({
+        title: `${analysis.aesthetic} ${analysis.occasion} Advice`,
+        occasion_context: analysis.occasion,
+        drip_check_id: analysis.id,
+      });
+      router.push(`/stylist?conv=${conv.id}`);
+    } finally {
+      setSharingCommunity(false);
     }
   }
 
@@ -196,7 +213,21 @@ export function DripScoreCard({
             {BREAKDOWN_LABELS.map(({ key, label }) => {
               const score = analysis.breakdown[key];
               const pct = Math.min(100, Math.max(8, (score / 10) * 100));
-              return (
+              async function handleAskStylist() {
+    setSharingCommunity(true);
+    try {
+      const conv = await api.createChatConversation({
+        title: `${analysis.aesthetic} ${analysis.occasion} Advice`,
+        occasion_context: analysis.occasion,
+        drip_check_id: analysis.id,
+      });
+      router.push(`/stylist?conv=${conv.id}`);
+    } finally {
+      setSharingCommunity(false);
+    }
+  }
+
+  return (
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-zinc-300">{label}</span>
@@ -271,6 +302,16 @@ export function DripScoreCard({
                   {sharingCommunity ? "Publishing..." : "Share to Community"}
                 </button>
               )}
+
+              <button
+                type="button"
+                disabled={sharingCommunity || busy}
+                onClick={handleAskStylist}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white hover:border-[#B4FF00]/40 hover:text-[#B4FF00] transition-colors"
+              >
+                <MessageSquareText className="h-3.5 w-3.5" />
+                Ask AI Stylist
+              </button>
             </div>
 
             {onDelete && (

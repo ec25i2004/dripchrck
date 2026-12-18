@@ -1,5 +1,7 @@
 import type {
   BlockedUser,
+  ChatConversation,
+  ChatConversationSummary,
   CommunityFeedResponse,
   CommunityPost,
   CreatorHighlights,
@@ -13,6 +15,9 @@ import type {
   FitRouletteReplaceResponse,
   HealthStatus,
   ImproveFitResponse,
+  MonetizationOverview,
+  NotificationItem,
+  NotificationListResponse,
   PasswordResetResponse,
   PublicUserProfile,
   SavedOutfit,
@@ -497,4 +502,48 @@ export const api = {
     request<CreatorHighlights>(
       `/api/dripfluencer/creators/${encodeURIComponent(username)}`
     ),
+
+  // Phase 5: AI Chat Assistant, Notifications & Monetization
+  listChatConversations: () =>
+    request<ChatConversationSummary[]>("/api/chat/conversations"),
+
+  createChatConversation: (payload: {
+    title?: string;
+    occasion_context?: string | null;
+    drip_check_id?: string | null;
+  }) =>
+    request<ChatConversation>("/api/chat/conversations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getChatConversation: (conversationId: string) =>
+    request<ChatConversation>(`/api/chat/conversations/${conversationId}`),
+
+  sendChatMessage: (conversationId: string, content: string) =>
+    request<ChatConversation>(`/api/chat/conversations/${conversationId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    }),
+
+  deleteChatConversation: (conversationId: string) =>
+    request<{ message: string }>(`/api/chat/conversations/${conversationId}`, {
+      method: "DELETE",
+    }),
+
+  listNotifications: () =>
+    request<NotificationListResponse>("/api/notifications"),
+
+  markNotificationRead: (id: string) =>
+    request<NotificationItem>(`/api/notifications/${id}/read`, {
+      method: "POST",
+    }),
+
+  markAllNotificationsRead: () =>
+    request<{ message: string }>("/api/notifications/read-all", {
+      method: "POST",
+    }),
+
+  getMonetizationOverview: () =>
+    request<MonetizationOverview>("/api/monetization/overview"),
 };

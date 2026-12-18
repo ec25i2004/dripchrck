@@ -31,8 +31,10 @@ This repository follows the staged build plan in the specification:
 - **Phase 4 — Competition (Implemented & Tested):**
   - **Drip Duel (`Fit A vs Fit B`):** Launch outfit comparison polls with occasion, aesthetic, and optional closing deadline; vote once per user (`409` duplicate prevention), inspect live percentage splits, and close/delete owned duels
   - **Dripfluencer Creator Rankings (`/dripfluencer`):** Four transparent leaderboards (`Weekly Dripfluencers`, `All-Time Legends`, `Aesthetic Rankings`, `Rising Dripfluencers`), featured creator spotlights, automated achievement badges (`First Fit Drop`, `Crowd Favorite`, `Drip Icon`, `Fire Magnet`, `Duel Host`, `Style Chameleon`), and anti-fraud protections (self-likes & duplicate likes excluded from leaderboard scoring)
-- **Phase 5 (Database Schema Foundations):**
-  - Relational tables for moderated Comments, AI Chat Conversations/Messages, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
+- **Phase 5 — Growth (Implemented & Tested):**
+  - **AI Chat Assistant (`/stylist`):** Conversational stylist backed by owned `WardrobeItem` context, preferred aesthetics, optional linked Drip Checks, and persistent conversation history (`AIChatConversation` / `AIChatMessage`)
+  - **Notifications:** Event-driven notifications for Community likes, Fire/Needs Work votes, Drip Duel votes, and unlocked achievement badges (`GET /api/notifications`, unread counter, mark-read)
+  - **Monetization Architecture (`GET /api/monetization/overview`):** Tier & entitlement blueprint for Free, Pro, and Partner streams (`Requires Payment Integration` clearly marked—no fake paid flows)
 
 ---
 

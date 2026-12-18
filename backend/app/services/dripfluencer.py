@@ -21,6 +21,7 @@ from app.schemas.competition import (
     DripfluencerLeaderboardResponse,
     LeaderboardEntryResponse,
 )
+from app.services.notifications import create_notification
 
 BADGE_CATALOG = (
     ("first_fit_drop", "First Fit Drop", "Published your first outfit to the DripCheck community."),
@@ -193,6 +194,12 @@ def recompute_and_fetch_leaderboards(
                 ub = UserBadge(user_id=uid, badge_id=badge_obj.id)
                 db.add(ub)
                 existing_badges[uid][badge_obj.id] = ub
+                create_notification(
+                    db,
+                    user_id=uid,
+                    kind="badge_earned",
+                    payload={"slug": badge_obj.slug, "name": badge_obj.name},
+                )
 
     # Persist Weekly & All-Time leaderboard snapshots for creators with >= 1 post or like
     eligible_uids = [

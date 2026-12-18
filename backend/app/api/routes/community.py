@@ -31,6 +31,7 @@ from app.schemas.community import (
     PublicUserProfileResponse,
 )
 from app.schemas.drip_check import AESTHETICS, OCCASIONS
+from app.services.notifications import create_notification
 from app.services.storage import delete_stored_file, save_validated_image
 
 router = APIRouter(prefix="/community", tags=["community"])
@@ -366,6 +367,17 @@ def toggle_like_post(
         # Anti-fraud: self-likes do not count as valid creator ranking engagement
         is_valid_like = post.user_id != current_user.id
         db.add(PostLike(post_id=post.id, user_id=current_user.id, is_valid=is_valid_like))
+        if is_valid_like:
+            create_notification(
+                db,
+                user_id=post.user_id,
+                kind="post_liked",
+                payload={
+                    "post_id": post.id,
+                    "actor_username": current_user.username,
+                    "occasion": post.occasion,
+                },
+            )
     db.commit()
     return _hydrate_posts(db, [post], current_user)[0]
 
@@ -419,6 +431,17 @@ def vote_on_post(
                 reasons=body.reasons,
             )
         )
+        if post.user_id != current_user.id:
+            create_notification(
+                db,
+                user_id=post.user_id,
+                kind="post_voted",
+                payload={
+                    "post_id": post.id,
+                    "actor_username": current_user.username,
+                    "vote_type": body.vote_type,
+                },
+            )
     db.commit()
     return _hydrate_posts(db, [post], current_user)[0]
 

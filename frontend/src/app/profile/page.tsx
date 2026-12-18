@@ -19,6 +19,7 @@ import type {
   BlockedUser,
   CommunityPost,
   DripCheckSummary,
+  MonetizationOverview,
   UserMe,
 } from "@/lib/types";
 
@@ -30,6 +31,7 @@ export default function ProfilePage() {
   const [savedFits, setSavedFits] = useState<DripCheckSummary[]>([]);
   const [publishedPosts, setPublishedPosts] = useState<CommunityPost[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
+  const [monetization, setMonetization] = useState<MonetizationOverview | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -49,8 +51,9 @@ export default function ProfilePage() {
       api.getMe(),
       api.listDripChecks({ saved_only: true, limit: 24 }),
       api.listBlockedUsers(),
+      api.getMonetizationOverview(),
     ])
-      .then(async ([me, list, blocked]) => {
+      .then(async ([me, list, blocked, mon]) => {
         setUser(me);
         setDisplayName(me.profile.display_name);
         setBio(me.profile.bio);
@@ -58,6 +61,7 @@ export default function ProfilePage() {
         setPreferredAesthetics(me.profile.preferred_aesthetics || []);
         setSavedFits(list.items);
         setBlockedUsers(blocked);
+        setMonetization(mon);
         try {
           const pub = await api.listCommunityPosts({ username: me.username, limit: 24 });
           setPublishedPosts(pub.items);
@@ -426,6 +430,62 @@ export default function ProfilePage() {
                   >
                     Unblock
                   </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Membership & Monetization Architecture */}
+        {monetization && (
+          <section className="rounded-3xl border border-white/10 bg-[#121216] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold">
+                  Plan & Future Capabilities
+                </h2>
+                <p className="text-xs text-zinc-400">
+                  Current Tier:{" "}
+                  <span className="font-bold uppercase text-[#B4FF00]">
+                    {monetization.current_tier}
+                  </span>{" "}
+                  · Stylist Chat used today:{" "}
+                  {monetization.chat_messages_used_today} /{" "}
+                  {monetization.chat_daily_limit_free}
+                </p>
+              </div>
+              <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
+                Payment Integration Not Configured
+              </span>
+            </div>
+
+            <p className="text-xs leading-relaxed text-zinc-400">
+              {monetization.notice}
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {monetization.features.map((feat) => (
+                <div
+                  key={feat.key}
+                  className="rounded-2xl border border-white/10 bg-[#0A0A0D] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-white">{feat.title}</p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        feat.available_now
+                          ? "bg-[#B4FF00]/15 text-[#B4FF00]"
+                          : "bg-white/[0.07] text-zinc-400"
+                      }`}
+                    >
+                      {feat.available_now
+                        ? "Active"
+                        : "Requires Payment Integration"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400">
+                    {feat.description}
+                  </p>
                 </div>
               ))}
             </div>

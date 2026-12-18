@@ -16,7 +16,7 @@ from app.models.competition import (
     WeeklyLeaderboard,
 )
 from app.models.drip_check import DripCheckAnalysis
-from app.models.future_phase_stubs import (
+from app.models.growth import (
     AIChatConversation,
     AIChatMessage,
     Comment,
