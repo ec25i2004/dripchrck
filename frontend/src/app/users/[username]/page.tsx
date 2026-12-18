@@ -3,12 +3,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Ban, Lock } from "lucide-react";
+import { ArrowLeft, Award, Ban, Crown, Lock } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityPostCard } from "@/components/CommunityPostCard";
 import { api, getStoredToken, resolveMediaUrl } from "@/lib/api";
-import type { PublicUserProfile, UserMe } from "@/lib/types";
+import type { CreatorHighlights, PublicUserProfile, UserMe } from "@/lib/types";
 
 export default function PublicUserProfilePage() {
   const params = useParams<{ username: string }>();
@@ -16,6 +16,7 @@ export default function PublicUserProfilePage() {
 
   const [viewer, setViewer] = useState<UserMe | null>(null);
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
+  const [highlights, setHighlights] = useState<CreatorHighlights | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +31,12 @@ export default function PublicUserProfilePage() {
       }
       const data = await api.getPublicUserProfile(params.username);
       setProfile(data);
+      try {
+        const hl = await api.getCreatorHighlights(params.username);
+        setHighlights(hl);
+      } catch {
+        setHighlights(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "User not found.");
     } finally {
@@ -114,7 +121,32 @@ export default function PublicUserProfilePage() {
                       </strong>{" "}
                       Likes
                     </span>
+                    {highlights?.weekly_rank && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#B4FF00]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#B4FF00]">
+                        <Crown className="h-3 w-3" />
+                        Weekly #{highlights.weekly_rank}
+                      </span>
+                    )}
+                    {highlights?.all_time_rank && (
+                      <span className="rounded-full bg-white/[0.07] px-2.5 py-0.5 text-[11px] font-semibold text-zinc-200">
+                        All-Time #{highlights.all_time_rank}
+                      </span>
+                    )}
                   </div>
+                  {highlights && highlights.badges.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {highlights.badges.map((b) => (
+                        <span
+                          key={b.slug}
+                          title={b.description}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#B4FF00]/25 bg-[#B4FF00]/10 px-2.5 py-1 text-[11px] font-semibold text-[#B4FF00]"
+                        >
+                          <Award className="h-3 w-3" />
+                          {b.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

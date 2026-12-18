@@ -18,6 +18,16 @@ from app.schemas.community import (
     PostVoteRequest,
     PublicUserProfileResponse,
 )
+from app.schemas.competition import (
+    BadgeResponse,
+    CreatorHighlightsResponse,
+    DripDuelListResponse,
+    DripDuelResponse,
+    DripfluencerLeaderboardResponse,
+    DuelAuthorSummary,
+    DuelVoteRequest,
+    LeaderboardEntryResponse,
+)
 from app.schemas.drip_check import (
     AESTHETICS,
     OCCASIONS,
@@ -103,4 +113,12 @@ __all__ = [
     "PostReportRequest",
     "PublicUserProfileResponse",
     "BlockedUserResponse",
+    "DuelAuthorSummary",
+    "DripDuelResponse",
+    "DripDuelListResponse",
+    "DuelVoteRequest",
+    "BadgeResponse",
+    "LeaderboardEntryResponse",
+    "DripfluencerLeaderboardResponse",
+    "CreatorHighlightsResponse",
 ]

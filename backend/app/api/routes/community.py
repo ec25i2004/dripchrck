@@ -363,7 +363,9 @@ def toggle_like_post(
     if existing:
         db.delete(existing)
     else:
-        db.add(PostLike(post_id=post.id, user_id=current_user.id, is_valid=True))
+        # Anti-fraud: self-likes do not count as valid creator ranking engagement
+        is_valid_like = post.user_id != current_user.id
+        db.add(PostLike(post_id=post.id, user_id=current_user.id, is_valid=is_valid_like))
     db.commit()
     return _hydrate_posts(db, [post], current_user)[0]
 

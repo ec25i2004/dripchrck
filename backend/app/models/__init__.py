@@ -6,19 +6,21 @@ from app.models.community import (
     PostVote,
     Report,
 )
+from app.models.competition import (
+    AchievementBadge,
+    AllTimeLeaderboard,
+    CreatorStats,
+    DripDuel,
+    DuelVote,
+    UserBadge,
+    WeeklyLeaderboard,
+)
 from app.models.drip_check import DripCheckAnalysis
 from app.models.future_phase_stubs import (
     AIChatConversation,
     AIChatMessage,
-    AchievementBadge,
-    AllTimeLeaderboard,
     Comment,
-    CreatorStats,
-    DripDuel,
-    DuelVote,
     Notification,
-    UserBadge,
-    WeeklyLeaderboard,
 )
 from app.models.user import PasswordResetToken, RevokedToken, User, UserProfile
 from app.models.wardrobe import (
@@ -44,7 +46,6 @@ __all__ = [
     "PostVote",
     "Report",
     "BlockedUser",
-    "Comment",
     "DripDuel",
     "DuelVote",
     "CreatorStats",
@@ -52,6 +53,7 @@ __all__ = [
     "AllTimeLeaderboard",
     "AchievementBadge",
     "UserBadge",
+    "Comment",
     "AIChatConversation",
     "AIChatMessage",
     "Notification",

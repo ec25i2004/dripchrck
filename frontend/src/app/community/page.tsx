@@ -9,11 +9,13 @@ import {
   Loader2,
   Plus,
   Sparkles,
+  Swords,
   X,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityPostCard } from "@/components/CommunityPostCard";
+import { DripDuelsSection } from "@/components/DripDuelsSection";
 import { api, getStoredToken, resolveMediaUrl } from "@/lib/api";
 import { AESTHETICS, OCCASIONS } from "@/lib/constants";
 import type { CommunityPost, DripCheckSummary, UserMe } from "@/lib/types";
@@ -25,7 +27,7 @@ export default function CommunityPage() {
   const [user, setUser] = useState<UserMe | null>(null);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"all" | "saved">("all");
+  const [tab, setTab] = useState<"all" | "saved" | "duels">("all");
   const [occasionFilter, setOccasionFilter] = useState<string>("");
   const [aestheticFilter, setAestheticFilter] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +45,11 @@ export default function CommunityPage() {
   const [publishing, setPublishing] = useState(false);
 
   async function loadFeed(
-    nextTab: "all" | "saved" = tab,
+    nextTab: "all" | "saved" | "duels" = tab,
     occ: string = occasionFilter,
     aes: string = aestheticFilter
   ) {
+    if (nextTab === "duels") return;
     setLoading(true);
     setError(null);
     try {
@@ -191,45 +194,63 @@ export default function CommunityPage() {
                 Saved
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setTab("duels")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+                tab === "duels"
+                  ? "bg-[#B4FF00] text-black"
+                  : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
+              }`}
+            >
+              <Swords className="h-3.5 w-3.5" />
+              Drip Duels
+            </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <select
-              value={occasionFilter}
-              onChange={(e) => {
-                const val = e.target.value;
-                setOccasionFilter(val);
-                loadFeed(tab, val, aestheticFilter);
-              }}
-              className="rounded-xl border border-white/10 bg-[#0A0A0D] px-3 py-2 text-xs text-white"
-            >
-              <option value="">All Occasions</option>
-              {OCCASIONS.map((occ) => (
-                <option key={occ} value={occ}>
-                  {occ}
-                </option>
-              ))}
-            </select>
+          {tab !== "duels" && (
+            <div className="flex flex-wrap gap-2">
+              <select
+                value={occasionFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setOccasionFilter(val);
+                  loadFeed(tab, val, aestheticFilter);
+                }}
+                className="rounded-xl border border-white/10 bg-[#0A0A0D] px-3 py-2 text-xs text-white"
+              >
+                <option value="">All Occasions</option>
+                {OCCASIONS.map((occ) => (
+                  <option key={occ} value={occ}>
+                    {occ}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={aestheticFilter}
-              onChange={(e) => {
-                const val = e.target.value;
-                setAestheticFilter(val);
-                loadFeed(tab, occasionFilter, val);
-              }}
-              className="rounded-xl border border-white/10 bg-[#0A0A0D] px-3 py-2 text-xs text-white"
-            >
-              <option value="">All Aesthetics</option>
-              {AESTHETICS.map((aes) => (
-                <option key={aes} value={aes}>
-                  {aes}
-                </option>
-              ))}
-            </select>
-          </div>
+              <select
+                value={aestheticFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setAestheticFilter(val);
+                  loadFeed(tab, occasionFilter, val);
+                }}
+                className="rounded-xl border border-white/10 bg-[#0A0A0D] px-3 py-2 text-xs text-white"
+              >
+                <option value="">All Aesthetics</option>
+                {AESTHETICS.map((aes) => (
+                  <option key={aes} value={aes}>
+                    {aes}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
+        {tab === "duels" ? (
+          <DripDuelsSection currentUserId={user?.id} />
+        ) : (
+          <>
         {error && (
           <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200">
             {error}
@@ -282,6 +303,8 @@ export default function CommunityPage() {
               />
             ))}
           </div>
+        )}
+          </>
         )}
 
         {/* Publish Post Modal */}

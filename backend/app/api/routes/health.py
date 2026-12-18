@@ -23,5 +23,5 @@ def health_check(db: Session = Depends(get_db)):
         "environment": settings.APP_ENV,
         "database": "connected" if db_ok else "error",
         "ai_mode": "openai_vision" if settings.has_openai_key else "demo_heuristic",
-        "phase": "phase_3_community",
+        "phase": "phase_4_competition",
     }

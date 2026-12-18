@@ -277,3 +277,70 @@ export interface BlockedUser {
   avatar_url: string | null;
   blocked_at: string;
 }
+
+export interface DripDuel {
+  id: string;
+  creator: CommunityAuthorSummary;
+  title: string;
+  fit_a_image_url: string;
+  fit_b_image_url: string;
+  occasion: string;
+  aesthetic: string;
+  status: "active" | "closed";
+  closes_at: string | null;
+  votes_a: number;
+  votes_b: number;
+  total_votes: number;
+  pct_a: number;
+  pct_b: number;
+  viewer_choice: "A" | "B" | null;
+  created_at: string;
+}
+
+export interface DripDuelListResponse {
+  items: DripDuel[];
+  total: number;
+}
+
+export interface AchievementBadge {
+  slug: string;
+  name: string;
+  description: string;
+  awarded_at: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  preferred_aesthetics: string[];
+  valid_likes: number;
+  weekly_valid_likes: number;
+  published_outfits_count: number;
+  rising_growth_score: number;
+  badges: AchievementBadge[];
+  highlight_note: string;
+}
+
+export interface DripfluencerLeaderboard {
+  category: "weekly" | "all_time" | "aesthetic" | "rising";
+  week_key: string | null;
+  aesthetic_filter: string | null;
+  featured_creators: LeaderboardEntry[];
+  entries: LeaderboardEntry[];
+  anti_fraud_note: string;
+}
+
+export interface CreatorHighlights {
+  username: string;
+  display_name: string;
+  weekly_rank: number | null;
+  all_time_rank: number | null;
+  total_valid_likes: number;
+  weekly_valid_likes: number;
+  published_outfits_count: number;
+  rising_growth_score: number;
+  badges: AchievementBadge[];
+}

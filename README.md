@@ -28,9 +28,11 @@ This repository follows the staged build plan in the specification:
   - **Community Feed (`/community` & `/community/[id]`):** Publish outfit photos directly or straight from any saved Drip Check, optional AI Drip Score display, filter by Occasion/Aesthetic/Saved, Like, and Save
   - **Structured Community Voting:** One vote per user per post (`Fire 🔥` or `Needs Work ⚡`) with structured constructive reasons (`Colours clash.`, `Wrong footwear.`, `Doesn't fit occasion.`, `Doesn't fit aesthetic.`, `Poor layering.`), keeping community reactions strictly separate from AI Drip Scores
   - **Public Profiles & Safety (`/users/[username]`):** Respects account privacy toggles, displays published outfits & received likes, supports User Blocking/Unblocking, Post Reporting (with automatic hiding at moderation threshold), and rate-limited anti-spam protections
-- **Phases 4–5 (Database Schema Foundations + Roadmap Views):**
-  - Relational tables for Drip Duels, Creator Stats, Weekly & All-Time Leaderboards, Achievement Badges, AI Chat Conversations, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
-  - Navigation includes all 7 primary sections (`Home`, `Drip Check`, `Fit Roulette`, `Wardrobe`, `Community`, `Dripfluencer`, `Profile`), with Phase 4 (`Dripfluencer`) clearly marked as an upcoming module rather than a fake interactive mock.
+- **Phase 4 — Competition (Implemented & Tested):**
+  - **Drip Duel (`Fit A vs Fit B`):** Launch outfit comparison polls with occasion, aesthetic, and optional closing deadline; vote once per user (`409` duplicate prevention), inspect live percentage splits, and close/delete owned duels
+  - **Dripfluencer Creator Rankings (`/dripfluencer`):** Four transparent leaderboards (`Weekly Dripfluencers`, `All-Time Legends`, `Aesthetic Rankings`, `Rising Dripfluencers`), featured creator spotlights, automated achievement badges (`First Fit Drop`, `Crowd Favorite`, `Drip Icon`, `Fire Magnet`, `Duel Host`, `Style Chameleon`), and anti-fraud protections (self-likes & duplicate likes excluded from leaderboard scoring)
+- **Phase 5 (Database Schema Foundations):**
+  - Relational tables for moderated Comments, AI Chat Conversations/Messages, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
 
 ---
 

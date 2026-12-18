@@ -10,6 +10,7 @@ import {
   Shirt,
   Sparkles,
   TrendingUp,
+  User as UserIcon,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -73,8 +74,8 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-[#B4FF00]/30 bg-[#B4FF00]/10 px-3 py-1 text-xs font-semibold text-[#B4FF00]">
               <Sparkles className="h-3.5 w-3.5" />
               {health?.ai_mode === "openai_vision"
-                ? "AI Vision Stylist Live · Phase 3"
-                : "Phase 3 Live · AI Stylist + Wardrobe + Community"}
+                ? "AI Vision Stylist Live · Phase 4"
+                : "DripCheck Full Platform · Phases 1–4 Live"}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -220,7 +221,7 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
               href="/drip-check"
               className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
@@ -281,20 +282,55 @@ export default function HomePage() {
               className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Flame className="h-5 w-5 text-[#B4FF00]" />
-                  <Crown className="h-4 w-4 text-zinc-400" />
-                </div>
+                <Flame className="h-5 w-5 text-[#B4FF00]" />
                 <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
                   LIVE
                 </span>
               </div>
               <h3 className="mt-3 font-display text-base font-bold">
-                Community Feed
+                Community & Duels
               </h3>
               <p className="mt-1 text-xs text-zinc-400">
-                Publish fits, vote Fire or Needs Work, and explore creator
-                profiles.
+                Share fits, vote Fire or Needs Work, and battle in Fit A vs Fit
+                B Drip Duels.
+              </p>
+            </Link>
+
+            <Link
+              href="/dripfluencer"
+              className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <Crown className="h-5 w-5 text-[#B4FF00]" />
+                <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
+                  LIVE
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-base font-bold">
+                Dripfluencer Ranks
+              </h3>
+              <p className="mt-1 text-xs text-zinc-400">
+                Weekly, All-Time, Aesthetic, and Rising creator leaderboards
+                with badges.
+              </p>
+            </Link>
+
+            <Link
+              href="/profile"
+              className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <UserIcon className="h-5 w-5 text-[#B4FF00]" />
+                <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
+                  LIVE
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-base font-bold">
+                Profile & History
+              </h3>
+              <p className="mt-1 text-xs text-zinc-400">
+                Manage preferred aesthetics, privacy settings, saved fits, and
+                published posts.
               </p>
             </Link>
           </div>

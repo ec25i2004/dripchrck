@@ -2,8 +2,12 @@ import type {
   BlockedUser,
   CommunityFeedResponse,
   CommunityPost,
+  CreatorHighlights,
   DripCheckDetail,
   DripCheckListResponse,
+  DripDuel,
+  DripDuelListResponse,
+  DripfluencerLeaderboard,
   FitRouletteAccessoryNote,
   FitRouletteGenerateResponse,
   FitRouletteReplaceResponse,
@@ -427,4 +431,70 @@ export const api = {
 
   getPublicUserProfile: (username: string) =>
     request<PublicUserProfile>(`/api/community/users/${encodeURIComponent(username)}`),
+
+  // Phase 4: Drip Duels & Dripfluencer Rankings
+  createDuel: (payload: {
+    title: string;
+    occasion: string;
+    aesthetic: string;
+    duration_hours?: number | null;
+    fit_a: File;
+    fit_b: File;
+  }) => {
+    const form = new FormData();
+    form.append("title", payload.title);
+    form.append("occasion", payload.occasion);
+    form.append("aesthetic", payload.aesthetic);
+    if (payload.duration_hours) {
+      form.append("duration_hours", String(payload.duration_hours));
+    }
+    form.append("fit_a", payload.fit_a);
+    form.append("fit_b", payload.fit_b);
+    return request<DripDuel>("/api/duels", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  listDuels: (params?: { status?: string; occasion?: string; aesthetic?: string }) => {
+    const search = new URLSearchParams();
+    if (params?.status) search.set("status", params.status);
+    if (params?.occasion) search.set("occasion", params.occasion);
+    if (params?.aesthetic) search.set("aesthetic", params.aesthetic);
+    const qs = search.toString();
+    return request<DripDuelListResponse>(`/api/duels${qs ? `?${qs}` : ""}`);
+  },
+
+  voteDuel: (duelId: string, choice: "A" | "B") =>
+    request<DripDuel>(`/api/duels/${duelId}/vote`, {
+      method: "POST",
+      body: JSON.stringify({ choice }),
+    }),
+
+  closeDuel: (duelId: string) =>
+    request<DripDuel>(`/api/duels/${duelId}/close`, {
+      method: "POST",
+    }),
+
+  deleteDuel: (duelId: string) =>
+    request<{ message: string }>(`/api/duels/${duelId}`, {
+      method: "DELETE",
+    }),
+
+  getDripfluencerLeaderboard: (params: {
+    category: "weekly" | "all_time" | "aesthetic" | "rising";
+    aesthetic?: string;
+  }) => {
+    const search = new URLSearchParams();
+    search.set("category", params.category);
+    if (params.aesthetic) search.set("aesthetic", params.aesthetic);
+    return request<DripfluencerLeaderboard>(
+      `/api/dripfluencer/leaderboards?${search.toString()}`
+    );
+  },
+
+  getCreatorHighlights: (username: string) =>
+    request<CreatorHighlights>(
+      `/api/dripfluencer/creators/${encodeURIComponent(username)}`
+    ),
 };
