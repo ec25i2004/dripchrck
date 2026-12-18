@@ -19,6 +19,35 @@ export const AESTHETICS = [
   "Smart Casual",
 ] as const;
 
+export const WARDROBE_CATEGORIES = [
+  "T-shirts",
+  "Shirts",
+  "Trousers",
+  "Jeans",
+  "Cargo pants",
+  "Jackets",
+  "Hoodies",
+  "Footwear",
+  "Accessories",
+] as const;
+
+export const FORMALITY_LEVELS = [
+  "Casual",
+  "Street",
+  "Smart Casual",
+  "Semi-Formal",
+  "Formal",
+] as const;
+
+export const IMPROVE_FIT_PRESETS = [
+  "Make it more streetwear",
+  "Make it more formal",
+  "Make it cleaner",
+  "Make it trendier",
+  "Make it more suitable for a date",
+  "Suggest alternatives using my wardrobe",
+] as const;
+
 export type Occasion = (typeof OCCASIONS)[number];
 export type Aesthetic = (typeof AESTHETICS)[number];
 

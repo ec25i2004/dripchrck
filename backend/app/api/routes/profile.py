@@ -5,6 +5,7 @@ from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.models.drip_check import DripCheckAnalysis
 from app.models.user import User, UserProfile
+from app.models.wardrobe import WardrobeItem
 from app.schemas.auth import MessageResponse
 from app.schemas.user import (
     OnboardingRequest,
@@ -116,10 +117,14 @@ def delete_my_account(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # Clean up stored files owned by this user before cascade deleting DB records
     avatar_key = _extract_storage_key(current_user.profile.avatar_url if current_user.profile else None)
     analyses = db.query(DripCheckAnalysis).filter(DripCheckAnalysis.user_id == current_user.id).all()
+    wardrobe_items = db.query(WardrobeItem).filter(WardrobeItem.user_id == current_user.id).all()
     storage_keys = [a.image_storage_key for a in analyses]
+    for w in wardrobe_items:
+        key = w.image_storage_key or _extract_storage_key(w.image_url)
+        if key:
+            storage_keys.append(key)
     if avatar_key:
         storage_keys.append(avatar_key)
 

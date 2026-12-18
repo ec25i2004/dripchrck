@@ -1,8 +1,8 @@
-"""Relational database schema foundations for Phases 2-5 (Section 19).
+"""Relational database schema foundations for Phases 3-5 (Section 19).
 
-These tables are included in the initial migration so PostgreSQL/SQLite schemas
-remain cleanly extensible across Wardrobe, Community, Drip Duel, Dripfluencer,
-and AI Chat phases without breaking foreign-key integrity.
+These tables are included in migrations so PostgreSQL/SQLite schemas remain
+cleanly extensible across Community, Drip Duel, Dripfluencer, and AI Chat phases
+without breaking foreign-key integrity.
 """
 
 from datetime import datetime
@@ -12,47 +12,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 from app.models.user import new_uuid, utcnow
-
-
-class ClothingCategory(Base):
-    __tablename__ = "clothing_categories"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    slug: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
-    name: Mapped[str] = mapped_column(String(80), nullable=False)
-
-
-class WardrobeItem(Base):
-    __tablename__ = "wardrobe_items"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    category_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("clothing_categories.id", ondelete="SET NULL"), nullable=True
-    )
-    name: Mapped[str] = mapped_column(String(120), nullable=False)
-    image_url: Mapped[str] = mapped_column(String(500), nullable=False)
-    main_colour: Mapped[str] = mapped_column(String(40), nullable=False)
-    secondary_colours: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    style: Mapped[str] = mapped_column(String(60), nullable=False)
-    formality: Mapped[str] = mapped_column(String(40), nullable=False)
-    aesthetic_tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
-
-
-class SavedOutfit(Base):
-    __tablename__ = "saved_outfits"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    title: Mapped[str] = mapped_column(String(120), nullable=False)
-    occasion: Mapped[str] = mapped_column(String(50), nullable=False)
-    aesthetic: Mapped[str] = mapped_column(String(50), nullable=False)
-    wardrobe_item_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    estimated_drip_score: Mapped[float | None] = mapped_column(Float, nullable=True)
-    explanation: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
 class CommunityPost(Base):

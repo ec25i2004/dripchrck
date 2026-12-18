@@ -105,3 +105,119 @@ export interface HealthStatus {
   ai_mode: "openai_vision" | "demo_heuristic" | string;
   phase: string;
 }
+
+export interface WardrobeItem {
+  id: string;
+  user_id: string;
+  category_name: string;
+  name: string;
+  image_url: string;
+  main_colour: string;
+  secondary_colours: string[];
+  style: string;
+  formality: string;
+  aesthetic_tags: string[];
+  ai_tagged: boolean;
+  analysis_mode: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WardrobeItemListResponse {
+  items: WardrobeItem[];
+  total: number;
+}
+
+export interface CategoryGapSummary {
+  category_name: string;
+  count: number;
+  status: "healthy" | "low_variety" | "missing" | string;
+}
+
+export interface SuggestedAddition {
+  item_name: string;
+  category_name: string;
+  colour: string;
+  unlocks_combinations_estimate: number;
+  reason: string;
+}
+
+export interface WardrobeGapResponse {
+  total_items: number;
+  estimated_completeness_pct: number;
+  completeness_disclaimer: string;
+  potential_combinations_count: number;
+  category_breakdown: CategoryGapSummary[];
+  low_variety_categories: string[];
+  suggested_additions: SuggestedAddition[];
+}
+
+export interface FitRouletteAccessoryNote {
+  source: "owned_wardrobe" | "optional_suggestion" | string;
+  name: string;
+  why: string;
+}
+
+export interface FitRouletteCombo {
+  combo_id: string;
+  title: string;
+  occasion: string;
+  aesthetic: string;
+  items: WardrobeItem[];
+  drip_score: number;
+  breakdown: DripScoreBreakdown;
+  explanation: string;
+  accessory_recommendations: FitRouletteAccessoryNote[];
+  missing_categories: string[];
+  optional_shopping_suggestions: string[];
+}
+
+export interface FitRouletteGenerateResponse {
+  combinations: FitRouletteCombo[];
+  wardrobe_count: number;
+}
+
+export interface FitRouletteReplaceResponse {
+  replacement_candidates: WardrobeItem[];
+  updated_combo: FitRouletteCombo | null;
+}
+
+export interface SavedOutfit {
+  id: string;
+  title: string;
+  occasion: string;
+  aesthetic: string;
+  items: WardrobeItem[];
+  estimated_drip_score: number | null;
+  explanation: string;
+  accessory_recommendations: FitRouletteAccessoryNote[];
+  drip_check_id: string | null;
+  created_at: string;
+}
+
+export interface SavedOutfitListResponse {
+  items: SavedOutfit[];
+  total: number;
+}
+
+export interface ImproveFitAlternative {
+  title: string;
+  changes: string[];
+  explanation: string;
+  uses_owned_wardrobe: boolean;
+  owned_item_ids: string[];
+}
+
+export interface ImproveFitResponse {
+  id: string;
+  drip_check_id: string;
+  prompt: string;
+  analysis_mode: string;
+  summary: string;
+  recommended_changes: string[];
+  alternative_combinations: ImproveFitAlternative[];
+  wardrobe_items_used: WardrobeItem[];
+  optional_additions: string[];
+  estimated_new_score: number;
+  created_at: string;
+}

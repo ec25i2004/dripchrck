@@ -1,10 +1,19 @@
 import type {
   DripCheckDetail,
   DripCheckListResponse,
+  FitRouletteAccessoryNote,
+  FitRouletteGenerateResponse,
+  FitRouletteReplaceResponse,
   HealthStatus,
+  ImproveFitResponse,
   PasswordResetResponse,
+  SavedOutfit,
+  SavedOutfitListResponse,
   TokenResponse,
   UserMe,
+  WardrobeGapResponse,
+  WardrobeItem,
+  WardrobeItemListResponse,
 } from "./types";
 
 const TOKEN_STORAGE_KEY = "dripcheck_access_token";
@@ -204,4 +213,116 @@ export const api = {
     request<{ message: string }>(`/api/drip-checks/${id}`, {
       method: "DELETE",
     }),
+
+  improveDripCheck: (id: string, payload: { prompt: string; use_wardrobe: boolean }) =>
+    request<ImproveFitResponse>(`/api/drip-checks/${id}/improve`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listDripCheckImprovements: (id: string) =>
+    request<ImproveFitResponse[]>(`/api/drip-checks/${id}/improvements`),
+
+  // Phase 2: Wardrobe Management & Gap Analysis
+  uploadWardrobeItem: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<WardrobeItem>("/api/wardrobe/items", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  listWardrobeItems: (params?: { category?: string; aesthetic?: string; search?: string }) => {
+    const search = new URLSearchParams();
+    if (params?.category) search.set("category", params.category);
+    if (params?.aesthetic) search.set("aesthetic", params.aesthetic);
+    if (params?.search) search.set("search", params.search);
+    const qs = search.toString();
+    return request<WardrobeItemListResponse>(`/api/wardrobe/items${qs ? `?${qs}` : ""}`);
+  },
+
+  updateWardrobeItem: (
+    itemId: string,
+    payload: {
+      name?: string;
+      category_name?: string;
+      main_colour?: string;
+      secondary_colours?: string[];
+      style?: string;
+      formality?: string;
+      aesthetic_tags?: string[];
+    }
+  ) =>
+    request<WardrobeItem>(`/api/wardrobe/items/${itemId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteWardrobeItem: (itemId: string) =>
+    request<{ message: string }>(`/api/wardrobe/items/${itemId}`, {
+      method: "DELETE",
+    }),
+
+  getWardrobeGaps: () => request<WardrobeGapResponse>("/api/wardrobe/gaps"),
+
+  // Phase 2: Fit Roulette
+  generateFitRoulette: (payload: {
+    occasion: string;
+    aesthetic: string;
+    count?: number;
+    include_outerwear?: boolean;
+  }) =>
+    request<FitRouletteGenerateResponse>("/api/fit-roulette/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  replaceFitRouletteItem: (payload: {
+    occasion: string;
+    aesthetic: string;
+    current_item_ids: string[];
+    replace_item_id: string;
+  }) =>
+    request<FitRouletteReplaceResponse>("/api/fit-roulette/replace", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  saveFitRouletteOutfit: (payload: {
+    title: string;
+    occasion: string;
+    aesthetic: string;
+    wardrobe_item_ids: string[];
+    estimated_drip_score?: number;
+    explanation: string;
+    accessory_recommendations: FitRouletteAccessoryNote[];
+  }) =>
+    request<SavedOutfit>("/api/fit-roulette/save", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listSavedOutfits: () => request<SavedOutfitListResponse>("/api/fit-roulette/saved"),
+
+  deleteSavedOutfit: (id: string) =>
+    request<{ message: string }>(`/api/fit-roulette/saved/${id}`, {
+      method: "DELETE",
+    }),
+
+  sendFitToDripCheck: async (payload: {
+    occasion: string;
+    aesthetic: string;
+    wardrobe_item_ids: string[];
+    save_result?: boolean;
+  }) => {
+    const res = await request<{ analysis: DripCheckDetail }>(
+      "/api/fit-roulette/send-to-drip-check",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.analysis;
+  },
 };

@@ -19,9 +19,14 @@ This repository follows the staged build plan in the specification:
     - OpenAI Vision (`gpt-4o-mini` / configurable `OPENAI_VISION_MODEL`) integration via secure backend endpoint, plus a **clearly-labeled Demo/Heuristic Analyzer** fallback when `OPENAI_API_KEY` is not configured
     - Detailed feedback: *What's Working*, *Needs Work*, *Quick Fixes*, *Potential Improved Score*, *Accessory Suggestions*, *Grooming Suggestions*, *Outfit Explanation*, and uncertainty/visibility notices
     - Save/unsave analyses & view Drip Check history
-- **Phases 2–5 (Database Schema Foundations + Roadmap Views):**
-  - Core relational tables for Wardrobe Items, Saved Outfits, Community Posts, Reactions/Votes, Reports, Blocks, Drip Duels, Creator Stats, Achievements, AI Chat Conversations, and Notifications are prepared in the SQLAlchemy schema and initial migration.
-  - Navigation includes all 7 primary sections (`Home`, `Drip Check`, `Fit Roulette`, `Wardrobe`, `Community`, `Dripfluencer`, `Profile`), with Phase 2–4 routes clearly marked as upcoming modules rather than fake interactive mocks.
+- **Phase 2 — Wardrobe Intelligence (Implemented & Tested):**
+  - **AI Wardrobe Management (`/wardrobe`):** Upload clothing photos across 9 categories (`T-shirts`, `Shirts`, `Trousers`, `Jeans`, `Cargo pants`, `Jackets`, `Hoodies`, `Footwear`, `Accessories`), automatic category/colour/style/formality/aesthetic tagging, inline tag editing, search/filtering, and image cleanup on delete
+  - **Fit Roulette (`/fit-roulette`):** Weighted outfit combinations strictly from owned wardrobe items, compatibility filtering, item replacement/removal, saved outfits (`SavedOutfit`), and one-click **Send to Drip Check** collage evaluation
+  - **Improve My Fit:** Interactive upgrade prompts on any Drip Check (`Make it more streetwear`, `Make it more formal`, `Make it cleaner`, `Make it trendier`, `Make it more suitable for a date`, `Suggest alternatives using my wardrobe`, or custom requests) grounded in owned wardrobe items
+  - **Wardrobe Gap Analysis:** Category variety breakdown, potential combination count, suggested high-impact additions, and an explicitly-labeled **estimated** completeness percentage
+- **Phases 3–5 (Database Schema Foundations + Roadmap Views):**
+  - Relational tables for Community Posts, Reactions/Votes, Reports, Blocks, Drip Duels, Creator Stats, Achievements, AI Chat Conversations, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
+  - Navigation includes all 7 primary sections (`Home`, `Drip Check`, `Fit Roulette`, `Wardrobe`, `Community`, `Dripfluencer`, `Profile`), with Phase 3–4 routes clearly marked as upcoming modules rather than fake interactive mocks.
 
 ---
 

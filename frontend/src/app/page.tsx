@@ -73,8 +73,8 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-[#B4FF00]/30 bg-[#B4FF00]/10 px-3 py-1 text-xs font-semibold text-[#B4FF00]">
               <Sparkles className="h-3.5 w-3.5" />
               {health?.ai_mode === "openai_vision"
-                ? "AI Vision Stylist Live"
-                : "Phase 1 MVP · Structured Drip Score Engine"}
+                ? "AI Vision Stylist Live · Phase 2"
+                : "Phase 2 Live · Drip Check + Wardrobe Intelligence"}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -83,9 +83,9 @@ export default function HomePage() {
             </h1>
 
             <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
-              Upload your full-body fit, lock in your occasion and aesthetic, and
-              get an honest, explainable Drip Score with quick fixes, accessory
-              upgrades, and grooming notes.
+              Upload your full-body fit, digitize your closet with AI tagging,
+              spin Fit Roulette from clothes you own, and get an explainable Drip
+              Score with actionable upgrades.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -232,22 +232,22 @@ export default function HomePage() {
                 </span>
               </div>
               <h3 className="mt-3 font-display text-base font-bold">
-                Drip Check
+                Drip Check & Improve
               </h3>
               <p className="mt-1 text-xs text-zinc-400">
-                Full-body AI fit evaluation, Drip Score breakdown, and quick
-                fixes.
+                Full-body AI fit evaluation, Drip Score breakdown, and Improve My
+                Fit upgrades.
               </p>
             </Link>
 
             <Link
               href="/fit-roulette"
-              className="rounded-2xl border border-white/10 bg-[#121216] p-5 hover:border-white/25 transition-colors"
+              className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <Dices className="h-5 w-5 text-zinc-300" />
-                <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
-                  Phase 2
+                <Dices className="h-5 w-5 text-[#B4FF00]" />
+                <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
+                  LIVE
                 </span>
               </div>
               <h3 className="mt-3 font-display text-base font-bold">
@@ -260,12 +260,12 @@ export default function HomePage() {
 
             <Link
               href="/wardrobe"
-              className="rounded-2xl border border-white/10 bg-[#121216] p-5 hover:border-white/25 transition-colors"
+              className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <Shirt className="h-5 w-5 text-zinc-300" />
-                <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
-                  Phase 2
+                <Shirt className="h-5 w-5 text-[#B4FF00]" />
+                <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
+                  LIVE
                 </span>
               </div>
               <h3 className="mt-3 font-display text-base font-bold">

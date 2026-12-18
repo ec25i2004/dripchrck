@@ -1,4 +1,3 @@
-from app.models.user import PasswordResetToken, RevokedToken, User, UserProfile
 from app.models.drip_check import DripCheckAnalysis
 from app.models.future_phase_stubs import (
     AIChatConversation,
@@ -6,7 +5,6 @@ from app.models.future_phase_stubs import (
     AchievementBadge,
     AllTimeLeaderboard,
     BlockedUser,
-    ClothingCategory,
     Comment,
     CommunityPost,
     CreatorStats,
@@ -16,10 +14,15 @@ from app.models.future_phase_stubs import (
     PostLike,
     PostVote,
     Report,
-    SavedOutfit,
     UserBadge,
-    WardrobeItem,
     WeeklyLeaderboard,
+)
+from app.models.user import PasswordResetToken, RevokedToken, User, UserProfile
+from app.models.wardrobe import (
+    ClothingCategory,
+    DripCheckImprovement,
+    SavedOutfit,
+    WardrobeItem,
 )
 
 __all__ = [
@@ -31,6 +34,7 @@ __all__ = [
     "ClothingCategory",
     "WardrobeItem",
     "SavedOutfit",
+    "DripCheckImprovement",
     "CommunityPost",
     "PostLike",
     "PostVote",

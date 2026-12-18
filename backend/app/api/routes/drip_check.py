@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.api.routes.wardrobe import to_wardrobe_response
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.models.drip_check import DripCheckAnalysis
 from app.models.user import User
+from app.models.wardrobe import DripCheckImprovement, WardrobeItem
 from app.schemas.auth import MessageResponse
 from app.schemas.drip_check import (
     AESTHETICS,
@@ -18,8 +20,10 @@ from app.schemas.drip_check import (
     DripScoreBreakdown,
     SaveToggleRequest,
 )
+from app.schemas.wardrobe import ImproveFitRequest, ImproveFitResponse
 from app.services.ai_analyzer import analyze_outfit_image
 from app.services.storage import delete_stored_file, save_validated_image
+from app.services.wardrobe_ai import generate_fit_improvements
 
 router = APIRouter(prefix="/drip-checks", tags=["drip-check"])
 
@@ -67,6 +71,22 @@ def _to_summary(record: DripCheckAnalysis) -> DripCheckSummary:
         overall_score=record.overall_score,
         potential_improved_score=record.potential_improved_score,
         is_saved=record.is_saved,
+        created_at=record.created_at,
+    )
+
+
+def _to_improve_response(record: DripCheckImprovement) -> ImproveFitResponse:
+    return ImproveFitResponse(
+        id=record.id,
+        drip_check_id=record.drip_check_id,
+        prompt=record.prompt,
+        analysis_mode=record.analysis_mode,
+        summary=record.summary,
+        recommended_changes=record.recommended_changes or [],
+        alternative_combinations=record.alternative_combinations or [],
+        wardrobe_items_used=record.wardrobe_items_used or [],
+        optional_additions=record.optional_additions or [],
+        estimated_new_score=record.estimated_new_score,
         created_at=record.created_at,
     )
 
@@ -204,6 +224,86 @@ def toggle_save_drip_check(
     db.commit()
     db.refresh(record)
     return _to_detail(record)
+
+
+@router.post("/{analysis_id}/improve", response_model=ImproveFitResponse, status_code=status.HTTP_201_CREATED)
+def improve_drip_check_fit(
+    analysis_id: str,
+    body: ImproveFitRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    record = (
+        db.query(DripCheckAnalysis)
+        .filter(
+            DripCheckAnalysis.id == analysis_id,
+            DripCheckAnalysis.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Drip Check not found.")
+
+    wardrobe_items = (
+        db.query(WardrobeItem).filter(WardrobeItem.user_id == current_user.id).all()
+        if body.use_wardrobe
+        else []
+    )
+    result = generate_fit_improvements(
+        analysis=record,
+        prompt=body.prompt.strip(),
+        wardrobe_items=wardrobe_items,
+        use_wardrobe=body.use_wardrobe,
+    )
+    serialized_items = [
+        to_wardrobe_response(item).model_dump(mode="json") for item in result.wardrobe_items_used
+    ]
+
+    improvement = DripCheckImprovement(
+        drip_check_id=record.id,
+        user_id=current_user.id,
+        prompt=body.prompt.strip(),
+        analysis_mode=result.analysis_mode,
+        summary=result.summary,
+        recommended_changes=result.recommended_changes,
+        alternative_combinations=result.alternative_combinations,
+        wardrobe_items_used=serialized_items,
+        optional_additions=result.optional_additions,
+        estimated_new_score=result.estimated_new_score,
+    )
+    db.add(improvement)
+    db.commit()
+    db.refresh(improvement)
+    return _to_improve_response(improvement)
+
+
+@router.get("/{analysis_id}/improvements", response_model=list[ImproveFitResponse])
+def list_drip_check_improvements(
+    analysis_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    record = (
+        db.query(DripCheckAnalysis)
+        .filter(
+            DripCheckAnalysis.id == analysis_id,
+            DripCheckAnalysis.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Drip Check not found.")
+
+    rows = (
+        db.query(DripCheckImprovement)
+        .filter(
+            DripCheckImprovement.drip_check_id == analysis_id,
+            DripCheckImprovement.user_id == current_user.id,
+        )
+        .order_by(DripCheckImprovement.created_at.desc())
+        .all()
+    )
+    return [_to_improve_response(r) for r in rows]
 
 
 @router.delete("/{analysis_id}", response_model=MessageResponse)

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Bookmark,
@@ -8,16 +8,19 @@ import {
   CheckCircle2,
   Gem,
   Info,
+  Loader2,
   Scissors,
   Sparkles,
   Trash2,
   TrendingUp,
+  Wand2,
   Wrench,
   Zap,
 } from "lucide-react";
 
-import { resolveMediaUrl } from "@/lib/api";
-import type { DripCheckDetail } from "@/lib/types";
+import { api, resolveMediaUrl } from "@/lib/api";
+import { IMPROVE_FIT_PRESETS } from "@/lib/constants";
+import type { DripCheckDetail, ImproveFitResponse } from "@/lib/types";
 
 interface DripScoreCardProps {
   analysis: DripCheckDetail;
@@ -44,6 +47,43 @@ export function DripScoreCard({
   busy = false,
 }: DripScoreCardProps) {
   const isDemoMode = analysis.analysis_mode !== "openai_vision";
+
+  const [showImprove, setShowImprove] = useState(false);
+  const [improvePrompt, setImprovePrompt] = useState<string>(IMPROVE_FIT_PRESETS[0]);
+  const [useWardrobe, setUseWardrobe] = useState(true);
+  const [improving, setImproving] = useState(false);
+  const [improveError, setImproveError] = useState<string | null>(null);
+  const [improvements, setImprovements] = useState<ImproveFitResponse[]>([]);
+
+  useEffect(() => {
+    api
+      .listDripCheckImprovements(analysis.id)
+      .then((rows) => setImprovements(rows))
+      .catch(() => {
+        // ignore if not authenticated or initial load
+      });
+  }, [analysis.id]);
+
+  async function handleRunImprove(customPrompt?: string) {
+    const promptToSend = (customPrompt ?? improvePrompt).trim();
+    if (!promptToSend) return;
+    setImproving(true);
+    setImproveError(null);
+    try {
+      const created = await api.improveDripCheck(analysis.id, {
+        prompt: promptToSend,
+        use_wardrobe: useWardrobe,
+      });
+      setImprovements((prev) => [created, ...prev]);
+      setShowImprove(true);
+    } catch (err) {
+      setImproveError(
+        err instanceof Error ? err.message : "Could not generate fit improvements."
+      );
+    } finally {
+      setImproving(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -178,13 +218,14 @@ export function DripScoreCard({
                 </button>
               )}
 
-              <span
-                title="Scheduled for Phase 2 alongside Wardrobe Intelligence"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium text-zinc-400"
+              <button
+                type="button"
+                onClick={() => setShowImprove((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#B4FF00]/40 bg-[#B4FF00]/10 px-4 py-2.5 text-xs font-bold text-[#B4FF00] hover:bg-[#B4FF00]/20 transition-colors"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#B4FF00]" />
-                Improve My Fit (Phase 2)
-              </span>
+                <Wand2 className="h-3.5 w-3.5" />
+                Improve My Fit
+              </button>
             </div>
 
             {onDelete && (
@@ -201,6 +242,160 @@ export function DripScoreCard({
           </div>
         </div>
       </div>
+
+      {/* Improve My Fit Interactive Panel (Phase 2) */}
+      {(showImprove || improvements.length > 0) && (
+        <div className="rounded-3xl border border-[#B4FF00]/30 bg-[#121216] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#B4FF00]">
+                <Wand2 className="h-3.5 w-3.5" />
+                Improve My Fit
+              </div>
+              <h3 className="mt-1 font-display text-xl font-bold">
+                Level up this fit
+              </h3>
+            </div>
+            <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useWardrobe}
+                onChange={(e) => setUseWardrobe(e.target.checked)}
+                className="h-4 w-4 accent-[#B4FF00]"
+              />
+              Use items from my Wardrobe
+            </label>
+          </div>
+
+          {/* Preset Prompts */}
+          <div className="flex flex-wrap gap-2">
+            {IMPROVE_FIT_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                disabled={improving}
+                onClick={() => {
+                  setImprovePrompt(preset);
+                  handleRunImprove(preset);
+                }}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  improvePrompt === preset
+                    ? "bg-[#B4FF00] text-black"
+                    : "border border-white/10 bg-[#0A0A0D] text-zinc-300 hover:border-white/25"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+
+          {/* Custom Request Input */}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              value={improvePrompt}
+              onChange={(e) => setImprovePrompt(e.target.value)}
+              placeholder="Ask e.g. 'Make it cleaner for a rooftop date'"
+              className="flex-1 rounded-xl border border-white/10 bg-[#0A0A0D] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#B4FF00] focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={improving || !improvePrompt.trim()}
+              onClick={() => handleRunImprove()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B4FF00] px-5 py-2.5 text-xs font-bold text-black hover:bg-[#c8ff3d] disabled:opacity-60"
+            >
+              {improving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Generate Upgrade
+                </>
+              )}
+            </button>
+          </div>
+
+          {improveError && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200">
+              {improveError}
+            </div>
+          )}
+
+          {/* Generated Improvements */}
+          {improvements.map((imp) => (
+            <div
+              key={imp.id}
+              className="rounded-2xl border border-white/10 bg-[#0A0A0D] p-4 sm:p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full bg-[#B4FF00]/15 px-3 py-1 text-xs font-bold text-[#B4FF00]">
+                  &ldquo;{imp.prompt}&rdquo;
+                </span>
+                <span className="font-display text-sm font-bold text-white">
+                  Estimated New Score:{" "}
+                  <span className="text-[#B4FF00]">
+                    {imp.estimated_new_score.toFixed(1)} / 10
+                  </span>
+                </span>
+              </div>
+
+              <p className="text-sm text-zinc-200 leading-relaxed">{imp.summary}</p>
+
+              <ul className="space-y-1.5 text-xs text-zinc-300">
+                {imp.recommended_changes.map((chg, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4FF00]" />
+                    <span>{chg}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {imp.wardrobe_items_used.length > 0 && (
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    Matched From Your Wardrobe
+                  </p>
+                  <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4">
+                    {imp.wardrobe_items_used.map((item) => (
+                      <div
+                        key={item.id}
+                        className="overflow-hidden rounded-xl border border-white/10 bg-[#141419]"
+                      >
+                        <img
+                          src={resolveMediaUrl(item.image_url)}
+                          alt={item.name}
+                          className="aspect-square w-full object-cover"
+                        />
+                        <div className="p-2">
+                          <p className="truncate text-[11px] font-bold text-white">
+                            {item.name}
+                          </p>
+                          <p className="truncate text-[10px] text-zinc-400">
+                            {item.category_name} · {item.main_colour}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {imp.optional_additions.length > 0 && (
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-1">
+                  {imp.optional_additions.map((opt, idx) => (
+                    <p key={idx} className="text-[11px] text-zinc-400">
+                      • {opt}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Detected Items */}
       {analysis.detected_items.length > 0 && (
