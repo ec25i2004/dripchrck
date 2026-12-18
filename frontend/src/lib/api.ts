@@ -1,4 +1,7 @@
 import type {
+  BlockedUser,
+  CommunityFeedResponse,
+  CommunityPost,
   DripCheckDetail,
   DripCheckListResponse,
   FitRouletteAccessoryNote,
@@ -7,6 +10,7 @@ import type {
   HealthStatus,
   ImproveFitResponse,
   PasswordResetResponse,
+  PublicUserProfile,
   SavedOutfit,
   SavedOutfitListResponse,
   TokenResponse,
@@ -325,4 +329,102 @@ export const api = {
     );
     return res.analysis;
   },
+
+  // Phase 3: Community Feed, Voting & Moderation
+  createCommunityPost: (payload: {
+    file?: File | null;
+    drip_check_id?: string | null;
+    occasion: string;
+    aesthetic: string;
+    caption: string;
+    show_drip_score: boolean;
+  }) => {
+    const form = new FormData();
+    form.append("occasion", payload.occasion);
+    form.append("aesthetic", payload.aesthetic);
+    form.append("caption", payload.caption);
+    form.append("show_drip_score", String(payload.show_drip_score));
+    if (payload.drip_check_id) {
+      form.append("drip_check_id", payload.drip_check_id);
+    }
+    if (payload.file) {
+      form.append("file", payload.file);
+    }
+    return request<CommunityPost>("/api/community/posts", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  listCommunityPosts: (params?: {
+    occasion?: string;
+    aesthetic?: string;
+    saved_only?: boolean;
+    username?: string;
+    limit?: number;
+    offset?: number;
+  }) => {
+    const search = new URLSearchParams();
+    if (params?.occasion) search.set("occasion", params.occasion);
+    if (params?.aesthetic) search.set("aesthetic", params.aesthetic);
+    if (params?.saved_only) search.set("saved_only", "true");
+    if (params?.username) search.set("username", params.username);
+    if (params?.limit) search.set("limit", String(params.limit));
+    if (params?.offset) search.set("offset", String(params.offset));
+    const qs = search.toString();
+    return request<CommunityFeedResponse>(`/api/community/posts${qs ? `?${qs}` : ""}`);
+  },
+
+  getCommunityPost: (postId: string) =>
+    request<CommunityPost>(`/api/community/posts/${postId}`),
+
+  deleteCommunityPost: (postId: string) =>
+    request<{ message: string }>(`/api/community/posts/${postId}`, {
+      method: "DELETE",
+    }),
+
+  toggleLikePost: (postId: string) =>
+    request<CommunityPost>(`/api/community/posts/${postId}/like`, {
+      method: "POST",
+    }),
+
+  toggleSavePost: (postId: string) =>
+    request<CommunityPost>(`/api/community/posts/${postId}/save`, {
+      method: "POST",
+    }),
+
+  voteOnPost: (
+    postId: string,
+    payload: { vote_type: "fire" | "needs_work"; reasons: string[] }
+  ) =>
+    request<CommunityPost>(`/api/community/posts/${postId}/vote`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  removeVoteOnPost: (postId: string) =>
+    request<CommunityPost>(`/api/community/posts/${postId}/vote`, {
+      method: "DELETE",
+    }),
+
+  reportPost: (postId: string, payload: { reason: string; details?: string }) =>
+    request<{ message: string }>(`/api/community/posts/${postId}/report`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listBlockedUsers: () => request<BlockedUser[]>("/api/community/blocks"),
+
+  blockUser: (username: string) =>
+    request<{ message: string }>(`/api/community/users/${encodeURIComponent(username)}/block`, {
+      method: "POST",
+    }),
+
+  unblockUser: (username: string) =>
+    request<{ message: string }>(`/api/community/users/${encodeURIComponent(username)}/block`, {
+      method: "DELETE",
+    }),
+
+  getPublicUserProfile: (username: string) =>
+    request<PublicUserProfile>(`/api/community/users/${encodeURIComponent(username)}`),
 };

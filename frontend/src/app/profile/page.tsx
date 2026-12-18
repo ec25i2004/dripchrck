@@ -15,7 +15,12 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { api, getStoredToken, resolveMediaUrl } from "@/lib/api";
 import { AESTHETICS } from "@/lib/constants";
-import type { DripCheckSummary, UserMe } from "@/lib/types";
+import type {
+  BlockedUser,
+  CommunityPost,
+  DripCheckSummary,
+  UserMe,
+} from "@/lib/types";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -23,6 +28,8 @@ export default function ProfilePage() {
 
   const [user, setUser] = useState<UserMe | null>(null);
   const [savedFits, setSavedFits] = useState<DripCheckSummary[]>([]);
+  const [publishedPosts, setPublishedPosts] = useState<CommunityPost[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -38,14 +45,25 @@ export default function ProfilePage() {
       router.replace("/auth?mode=login");
       return;
     }
-    Promise.all([api.getMe(), api.listDripChecks({ saved_only: true, limit: 24 })])
-      .then(([me, list]) => {
+    Promise.all([
+      api.getMe(),
+      api.listDripChecks({ saved_only: true, limit: 24 }),
+      api.listBlockedUsers(),
+    ])
+      .then(async ([me, list, blocked]) => {
         setUser(me);
         setDisplayName(me.profile.display_name);
         setBio(me.profile.bio);
         setIsPrivate(me.profile.is_private);
         setPreferredAesthetics(me.profile.preferred_aesthetics || []);
         setSavedFits(list.items);
+        setBlockedUsers(blocked);
+        try {
+          const pub = await api.listCommunityPosts({ username: me.username, limit: 24 });
+          setPublishedPosts(pub.items);
+        } catch {
+          setPublishedPosts([]);
+        }
       })
       .catch(() => router.replace("/auth?mode=login"))
       .finally(() => setLoading(false));
@@ -330,6 +348,89 @@ export default function ProfilePage() {
             </div>
           )}
         </section>
+
+        {/* Published Community Fits */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">
+              Published Community Outfits ({publishedPosts.length})
+            </h2>
+            <Link
+              href="/community"
+              className="text-xs font-semibold text-[#B4FF00] hover:underline"
+            >
+              Open Community
+            </Link>
+          </div>
+          {publishedPosts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 bg-[#101014] p-6 text-center text-xs text-zinc-400">
+              No community posts published yet.
+            </div>
+          ) : (
+            <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+              {publishedPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/community/${post.id}`}
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#121216] hover:border-[#B4FF00]/50 transition-colors"
+                >
+                  <div className="relative aspect-[3/4] bg-black">
+                    <img
+                      src={resolveMediaUrl(post.image_url)}
+                      alt={post.occasion}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute right-2 top-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold text-[#B4FF00]">
+                      🔥 {post.fire_count} · ♥ {post.likes_count}
+                    </span>
+                  </div>
+                  <div className="p-3">
+                    <p className="truncate text-xs font-bold text-white">
+                      {post.occasion}
+                    </p>
+                    <p className="truncate text-[11px] text-zinc-400">
+                      {post.aesthetic}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Blocked Users */}
+        {blockedUsers.length > 0 && (
+          <section className="rounded-3xl border border-white/10 bg-[#121216] p-6 space-y-3">
+            <h2 className="font-display text-sm font-bold text-zinc-200">
+              Blocked Users ({blockedUsers.length})
+            </h2>
+            <div className="space-y-2">
+              {blockedUsers.map((blk) => (
+                <div
+                  key={blk.id}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0A0A0D] px-3.5 py-2.5"
+                >
+                  <span className="text-xs font-semibold text-white">
+                    {blk.display_name}{" "}
+                    <span className="text-zinc-400">@{blk.username}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await api.unblockUser(blk.username);
+                      setBlockedUsers((prev) =>
+                        prev.filter((u) => u.id !== blk.id)
+                      );
+                    }}
+                    className="rounded-lg border border-white/15 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-white/[0.08]"
+                  >
+                    Unblock
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Danger Zone: Account Deletion */}
         <div className="rounded-3xl border border-red-500/20 bg-red-500/5 p-6">

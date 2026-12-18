@@ -7,6 +7,17 @@ from app.schemas.auth import (
     RegisterRequest,
     TokenResponse,
 )
+from app.schemas.community import (
+    NEEDS_WORK_REASONS,
+    REPORT_REASONS,
+    BlockedUserResponse,
+    CommunityAuthorSummary,
+    CommunityFeedResponse,
+    CommunityPostResponse,
+    PostReportRequest,
+    PostVoteRequest,
+    PublicUserProfileResponse,
+)
 from app.schemas.drip_check import (
     AESTHETICS,
     OCCASIONS,
@@ -83,4 +94,13 @@ __all__ = [
     "WardrobeGapResponse",
     "ImproveFitRequest",
     "ImproveFitResponse",
+    "NEEDS_WORK_REASONS",
+    "REPORT_REASONS",
+    "CommunityAuthorSummary",
+    "CommunityPostResponse",
+    "CommunityFeedResponse",
+    "PostVoteRequest",
+    "PostReportRequest",
+    "PublicUserProfileResponse",
+    "BlockedUserResponse",
 ]

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Bookmark,
@@ -10,6 +11,7 @@ import {
   Info,
   Loader2,
   Scissors,
+  Share2,
   Sparkles,
   Trash2,
   TrendingUp,
@@ -54,6 +56,29 @@ export function DripScoreCard({
   const [improving, setImproving] = useState(false);
   const [improveError, setImproveError] = useState<string | null>(null);
   const [improvements, setImprovements] = useState<ImproveFitResponse[]>([]);
+  const [sharingCommunity, setSharingCommunity] = useState(false);
+  const [sharedPostId, setSharedPostId] = useState<string | null>(null);
+
+  async function handleShareToCommunity() {
+    setSharingCommunity(true);
+    setImproveError(null);
+    try {
+      const created = await api.createCommunityPost({
+        drip_check_id: analysis.id,
+        occasion: analysis.occasion,
+        aesthetic: analysis.aesthetic,
+        caption: `${analysis.aesthetic} fit check for ${analysis.occasion}`,
+        show_drip_score: true,
+      });
+      setSharedPostId(created.id);
+    } catch (err) {
+      setImproveError(
+        err instanceof Error ? err.message : "Could not publish to community."
+      );
+    } finally {
+      setSharingCommunity(false);
+    }
+  }
 
   useEffect(() => {
     api
@@ -226,6 +251,26 @@ export function DripScoreCard({
                 <Wand2 className="h-3.5 w-3.5" />
                 Improve My Fit
               </button>
+
+              {sharedPostId ? (
+                <Link
+                  href={`/community/${sharedPostId}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-bold text-[#B4FF00]"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  View in Community
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={sharingCommunity || busy}
+                  onClick={handleShareToCommunity}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.1] transition-colors"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  {sharingCommunity ? "Publishing..." : "Share to Community"}
+                </button>
+              )}
             </div>
 
             {onDelete && (

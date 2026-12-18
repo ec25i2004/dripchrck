@@ -73,8 +73,8 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-[#B4FF00]/30 bg-[#B4FF00]/10 px-3 py-1 text-xs font-semibold text-[#B4FF00]">
               <Sparkles className="h-3.5 w-3.5" />
               {health?.ai_mode === "openai_vision"
-                ? "AI Vision Stylist Live · Phase 2"
-                : "Phase 2 Live · Drip Check + Wardrobe Intelligence"}
+                ? "AI Vision Stylist Live · Phase 3"
+                : "Phase 3 Live · AI Stylist + Wardrobe + Community"}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -278,22 +278,23 @@ export default function HomePage() {
 
             <Link
               href="/community"
-              className="rounded-2xl border border-white/10 bg-[#121216] p-5 hover:border-white/25 transition-colors"
+              className="rounded-2xl border border-[#B4FF00]/30 bg-[#121216] p-5 hover:border-[#B4FF00] transition-colors"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Flame className="h-5 w-5 text-zinc-300" />
+                  <Flame className="h-5 w-5 text-[#B4FF00]" />
                   <Crown className="h-4 w-4 text-zinc-400" />
                 </div>
-                <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
-                  Phase 3–4
+                <span className="rounded-full bg-[#B4FF00]/15 px-2 py-0.5 text-[10px] font-bold text-[#B4FF00]">
+                  LIVE
                 </span>
               </div>
               <h3 className="mt-3 font-display text-base font-bold">
-                Feed & Dripfluencer
+                Community Feed
               </h3>
               <p className="mt-1 text-xs text-zinc-400">
-                Community voting, Drip Duels, and weekly creator rankings.
+                Publish fits, vote Fire or Needs Work, and explore creator
+                profiles.
               </p>
             </Link>
           </div>

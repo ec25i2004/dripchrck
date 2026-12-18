@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.models.community import CommunityPost
 from app.models.drip_check import DripCheckAnalysis
 from app.models.user import User, UserProfile
 from app.models.wardrobe import WardrobeItem
@@ -120,9 +121,14 @@ def delete_my_account(
     avatar_key = _extract_storage_key(current_user.profile.avatar_url if current_user.profile else None)
     analyses = db.query(DripCheckAnalysis).filter(DripCheckAnalysis.user_id == current_user.id).all()
     wardrobe_items = db.query(WardrobeItem).filter(WardrobeItem.user_id == current_user.id).all()
+    posts = db.query(CommunityPost).filter(CommunityPost.user_id == current_user.id).all()
     storage_keys = [a.image_storage_key for a in analyses]
     for w in wardrobe_items:
         key = w.image_storage_key or _extract_storage_key(w.image_url)
+        if key:
+            storage_keys.append(key)
+    for p in posts:
+        key = p.image_storage_key or _extract_storage_key(p.image_url)
         if key:
             storage_keys.append(key)
     if avatar_key:

@@ -1,19 +1,22 @@
+from app.models.community import (
+    BlockedUser,
+    CommunityPost,
+    PostLike,
+    PostSave,
+    PostVote,
+    Report,
+)
 from app.models.drip_check import DripCheckAnalysis
 from app.models.future_phase_stubs import (
     AIChatConversation,
     AIChatMessage,
     AchievementBadge,
     AllTimeLeaderboard,
-    BlockedUser,
     Comment,
-    CommunityPost,
     CreatorStats,
     DripDuel,
     DuelVote,
     Notification,
-    PostLike,
-    PostVote,
-    Report,
     UserBadge,
     WeeklyLeaderboard,
 )
@@ -37,6 +40,7 @@ __all__ = [
     "DripCheckImprovement",
     "CommunityPost",
     "PostLike",
+    "PostSave",
     "PostVote",
     "Report",
     "BlockedUser",

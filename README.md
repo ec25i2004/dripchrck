@@ -24,9 +24,13 @@ This repository follows the staged build plan in the specification:
   - **Fit Roulette (`/fit-roulette`):** Weighted outfit combinations strictly from owned wardrobe items, compatibility filtering, item replacement/removal, saved outfits (`SavedOutfit`), and one-click **Send to Drip Check** collage evaluation
   - **Improve My Fit:** Interactive upgrade prompts on any Drip Check (`Make it more streetwear`, `Make it more formal`, `Make it cleaner`, `Make it trendier`, `Make it more suitable for a date`, `Suggest alternatives using my wardrobe`, or custom requests) grounded in owned wardrobe items
   - **Wardrobe Gap Analysis:** Category variety breakdown, potential combination count, suggested high-impact additions, and an explicitly-labeled **estimated** completeness percentage
-- **Phases 3–5 (Database Schema Foundations + Roadmap Views):**
-  - Relational tables for Community Posts, Reactions/Votes, Reports, Blocks, Drip Duels, Creator Stats, Achievements, AI Chat Conversations, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
-  - Navigation includes all 7 primary sections (`Home`, `Drip Check`, `Fit Roulette`, `Wardrobe`, `Community`, `Dripfluencer`, `Profile`), with Phase 3–4 routes clearly marked as upcoming modules rather than fake interactive mocks.
+- **Phase 3 — Community (Implemented & Tested):**
+  - **Community Feed (`/community` & `/community/[id]`):** Publish outfit photos directly or straight from any saved Drip Check, optional AI Drip Score display, filter by Occasion/Aesthetic/Saved, Like, and Save
+  - **Structured Community Voting:** One vote per user per post (`Fire 🔥` or `Needs Work ⚡`) with structured constructive reasons (`Colours clash.`, `Wrong footwear.`, `Doesn't fit occasion.`, `Doesn't fit aesthetic.`, `Poor layering.`), keeping community reactions strictly separate from AI Drip Scores
+  - **Public Profiles & Safety (`/users/[username]`):** Respects account privacy toggles, displays published outfits & received likes, supports User Blocking/Unblocking, Post Reporting (with automatic hiding at moderation threshold), and rate-limited anti-spam protections
+- **Phases 4–5 (Database Schema Foundations + Roadmap Views):**
+  - Relational tables for Drip Duels, Creator Stats, Weekly & All-Time Leaderboards, Achievement Badges, AI Chat Conversations, and Notifications are prepared in the SQLAlchemy schema and Alembic migrations.
+  - Navigation includes all 7 primary sections (`Home`, `Drip Check`, `Fit Roulette`, `Wardrobe`, `Community`, `Dripfluencer`, `Profile`), with Phase 4 (`Dripfluencer`) clearly marked as an upcoming module rather than a fake interactive mock.
 
 ---
 

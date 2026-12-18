@@ -221,3 +221,59 @@ export interface ImproveFitResponse {
   estimated_new_score: number;
   created_at: string;
 }
+
+export interface CommunityAuthorSummary {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+}
+
+export interface CommunityPost {
+  id: string;
+  author: CommunityAuthorSummary;
+  image_url: string;
+  caption: string;
+  occasion: string;
+  aesthetic: string;
+  show_drip_score: boolean;
+  drip_score: number | null;
+  drip_check_id: string | null;
+  likes_count: number;
+  saves_count: number;
+  fire_count: number;
+  needs_work_count: number;
+  needs_work_reasons_breakdown: Record<string, number>;
+  viewer_has_liked: boolean;
+  viewer_has_saved: boolean;
+  viewer_vote: "fire" | "needs_work" | null;
+  viewer_vote_reasons: string[];
+  created_at: string;
+}
+
+export interface CommunityFeedResponse {
+  items: CommunityPost[];
+  total: number;
+}
+
+export interface PublicUserProfile {
+  id: string;
+  username: string;
+  display_name: string;
+  bio: string;
+  avatar_url: string | null;
+  is_private: boolean;
+  preferred_aesthetics: string[];
+  published_outfits_count: number;
+  received_likes_count: number;
+  viewer_has_blocked: boolean;
+  posts: CommunityPost[];
+}
+
+export interface BlockedUser {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  blocked_at: string;
+}

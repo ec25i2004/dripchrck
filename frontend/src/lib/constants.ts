@@ -48,6 +48,22 @@ export const IMPROVE_FIT_PRESETS = [
   "Suggest alternatives using my wardrobe",
 ] as const;
 
+export const NEEDS_WORK_REASONS = [
+  "Colours clash.",
+  "Wrong footwear.",
+  "Doesn't fit occasion.",
+  "Doesn't fit aesthetic.",
+  "Poor layering.",
+] as const;
+
+export const REPORT_REASONS = [
+  "Spam or promotional content",
+  "Harassment or abusive behaviour",
+  "Inappropriate or explicit imagery",
+  "Impersonation or stolen outfit photo",
+  "Off-topic / not fashion related",
+] as const;
+
 export type Occasion = (typeof OCCASIONS)[number];
 export type Aesthetic = (typeof AESTHETICS)[number];
 
